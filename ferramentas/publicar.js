@@ -152,7 +152,7 @@ ${ENDERECO}#chave=${CHAVE}
 `);
 
 const mb = n => (n / 1048576).toFixed(1) + ' MB';
-const tamPasta = d => listar(d).reduce((s, f) => s + fs.statSync(path.join(d, f)).size, 0);
+const tamPasta = d => listar(d).filter(f => !f.startsWith('.git/')).reduce((s, f) => s + fs.statSync(path.join(d, f)).size, 0);
 console.log(`${lista.length} arquivos no site · ${novos} pedaços novos · ${removidos} removidos`);
 for (const d of Object.keys(REPOS)) console.log(`  ${REPOS[d].padEnd(26)} ${mb(tamPasta(path.join(SAIDA, d)))}`);
 
