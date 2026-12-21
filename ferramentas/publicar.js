@@ -49,7 +49,15 @@ fs.mkdirSync(path.join(SAIDA, 'raiz', 'c'), { recursive: true });
 const lista = listar(ORIGEM).map(rel => ({ rel, tam: fs.statSync(path.join(ORIGEM, rel)).size }));
 const grandes = lista.filter(a => BINARIOS.test(a.rel)).sort((a, b) => b.tam - a.tam || (a.rel < b.rel ? -1 : 1));
 const carga = { arquivos1: 0, arquivos2: 0 }, destino = {};
-for (const a of grandes) { const r = carga.arquivos1 <= carga.arquivos2 ? 'arquivos1' : 'arquivos2'; destino[a.rel] = r; carga[r] += a.tam; }
+// arquivo que já está publicado continua na mesma parte (não reenvia nem some durante a atualização)
+const idDe = rel => { const b = fs.readFileSync(path.join(ORIGEM, rel)); return hmac('id:' + rel + ':' + crypto.createHash('sha256').update(b).digest('hex')).toString('hex').slice(0, 32); };
+const novosGrandes = [];
+for (const a of grandes) {
+  const id = idDe(a.rel);
+  const r = ['arquivos1', 'arquivos2'].find(p => fs.existsSync(path.join(SAIDA, p, id + '.0.bin')));
+  if (r) { destino[a.rel] = r; carga[r] += a.tam; } else novosGrandes.push(a);
+}
+for (const a of novosGrandes) { const r = carga.arquivos1 <= carga.arquivos2 ? 'arquivos1' : 'arquivos2'; destino[a.rel] = r; carga[r] += a.tam; }
 
 const manifesto = { v: 1, gerado: new Date().toISOString(), arquivos: {} };
 const usados = { raiz: new Set(), arquivos1: new Set(), arquivos2: new Set() };
