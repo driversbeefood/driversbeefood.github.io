@@ -55,14 +55,6 @@
   .marca { margin:0; flex:1 1 auto; min-width:0; text-align:center; font-family:"Segoe UI Black", "Arial Black", "Segoe UI", system-ui, sans-serif; font-weight:900; font-size:clamp(1.9rem, 9.5vw, 7.5rem); line-height:1; letter-spacing:.05em; white-space:nowrap;
     background:linear-gradient(180deg, #fff1a6 0%, #ffd84d 35%, #f5b800 65%, #c98a00 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
     filter:drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(245,184,0,.25)); }
-  .personagem { margin:0; flex:0 0 auto; width:clamp(60px, 15vw, 190px); text-align:center; animation:pairar 3.2s ease-in-out infinite; }
-  .zangao { animation-delay:-1.6s; }
-  .zangao svg { transform:scaleX(-1); }
-  .personagem svg { display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 0 8px rgba(255,216,77,.45)); }
-  .personagem figcaption { color:var(--mel-claro); font-size:clamp(9px, 1.3vw, 14px); font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-top:4px; opacity:.9; }
-  .banner .asa { transform-box:fill-box; transform-origin:50% 100%; animation:bater .13s ease-in-out infinite alternate; }
-  .banner .asa.tras { animation-delay:-.06s; }
-  @keyframes pairar { 50% { transform:translateY(-8px); } }
   @media (max-width:420px) { .marca { letter-spacing:.01em; } .banner { min-height:120px; } }
 
   .marca-bloco { flex:1 1 auto; min-width:0; text-align:center; }
@@ -138,9 +130,8 @@
   }
   [data-tema="escuro"] .banner { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23e02233' stroke-opacity='.25' stroke-width='2'/%3E%3C/svg%3E"); }
   [data-tema="escuro"] .marca { background-image:linear-gradient(180deg, #ffb3b5 0%, #ff6b70 35%, #e02233 65%, #a31522 100%); filter:drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(224,34,51,.4)); }
-  [data-tema="escuro"] .personagem svg { filter:drop-shadow(0 0 8px rgba(255,107,112,.6)); }
   [data-tema="escuro"] .abelha { filter:drop-shadow(0 0 5px rgba(255,107,112,.75)); }
-  [data-tema="escuro"] .abelha [stroke-linecap], [data-tema="escuro"] .personagem svg > path[stroke="#1e1a12"] { stroke:#ff6b70; }
+  [data-tema="escuro"] .abelha [stroke-linecap] { stroke:#ff6b70; }
   [data-tema="escuro"] :is(.grupo, .atalho, .bloco, .busca, .vazio, .foto, .voltar, .print, .aviso.grande, .cartao-e, .botao-tema) { border-color:var(--borda); }
   [data-tema="escuro"] :is(.grupo, .atalho, .bloco, .busca, .foto, .voltar, .cartao-e, .botao-tema) { box-shadow:0 6px 0 rgba(163,21,34,.35); }
   [data-tema="escuro"] :is(.dica, .titulo-pagina, .vazio, .busca, .link:hover, .carregando) { color:var(--text); }
