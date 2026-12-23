@@ -74,7 +74,7 @@ self.addEventListener('fetch', function (e) {
 function paginaErro(status, titulo, texto) {
   return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + titulo + '</title><script src="' + BASE + 'tema.js"></script><style>[data-tema=escuro] body{background:#0b0909!important}[data-tema=escuro] div{background:#1a1313!important;border-color:#a31522!important;color:#f6ecec}[data-tema=escuro] a{color:#ff6b70}</style><body style="font-family:system-ui,sans-serif;background:#f5b800;margin:0;display:grid;place-items:center;min-height:100vh">' +
-    '<div style="background:#fffaf0;border:3px solid #1e1a12;border-radius:16px;padding:28px;max-width:440px;text-align:center">' +
+    '<div style="background:#ffe27a;border:3px solid #1e1a12;border-radius:16px;padding:28px;max-width:440px;text-align:center">' +
     '<h1 style="margin:0 0 10px">' + titulo + '</h1><p>' + texto + '</p><p><a href="' + BASE + 'p/">Voltar ao início</a></p></div>',
     { status: status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
