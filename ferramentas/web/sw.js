@@ -40,9 +40,17 @@ async function abrir(k, buf) {
   return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, k, u.subarray(12)));
 }
 async function baixar(url, semCache) {
-  var r = await fetch(url, semCache ? { cache: 'no-cache' } : {});
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.arrayBuffer();
+  // tenta até 3 vezes: uma falha rápida de rede não derruba um download grande
+  for (var t = 1; ; t++) {
+    try {
+      var r = await fetch(url, semCache ? { cache: 'no-cache' } : {});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.arrayBuffer();
+    } catch (x) {
+      if (t >= 3) throw x;
+      await new Promise(function (ok) { setTimeout(ok, t * 1000); });
+    }
+  }
 }
 async function preparar() {
   var chave = await lerChave();
@@ -65,7 +73,7 @@ self.addEventListener('fetch', function (e) {
 
 function paginaErro(status, titulo, texto) {
   return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>' + titulo + '</title><body style="font-family:system-ui,sans-serif;background:#f5b800;margin:0;display:grid;place-items:center;min-height:100vh">' +
+    '<title>' + titulo + '</title><script src="' + BASE + 'tema.js"></script><style>[data-tema=escuro] body{background:#0b0909!important}[data-tema=escuro] div{background:#1a1313!important;border-color:#a31522!important;color:#f6ecec}[data-tema=escuro] a{color:#ff6b70}</style><body style="font-family:system-ui,sans-serif;background:#f5b800;margin:0;display:grid;place-items:center;min-height:100vh">' +
     '<div style="background:#fffaf0;border:3px solid #1e1a12;border-radius:16px;padding:28px;max-width:440px;text-align:center">' +
     '<h1 style="margin:0 0 10px">' + titulo + '</h1><p>' + texto + '</p><p><a href="' + BASE + 'p/">Voltar ao início</a></p></div>',
     { status: status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -88,7 +96,7 @@ async function servir(u) {
 
   var nome = cam.split('/').pop();
   var cab = { 'Content-Type': a.t, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
-  if (a.b) cab['Content-Disposition'] = "attachment; filename*=UTF-8''" + encodeURIComponent(nome);
+  if (a.b || u.searchParams.has('baixar')) cab['Content-Disposition'] = "attachment; filename*=UTF-8''" + encodeURIComponent(nome);
   function parte(i) { return BASE + a.d + a.id + '.' + i + '.bin'; }
 
   try {

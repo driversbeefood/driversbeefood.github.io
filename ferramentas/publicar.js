@@ -42,6 +42,16 @@ function listar(dir, base = '') {
   return r;
 }
 
+// Links com o atributo "download" não passam pelo service worker: o navegador pede direto ao GitHub,
+// recebe 404 e diz que o arquivo não existe no site. Online, o atributo vira ?baixar=1 e o sw.js manda baixar.
+function conteudo(rel) {
+  const buf = fs.readFileSync(path.join(ORIGEM, rel));
+  if (!/\.html$/i.test(rel)) return buf;
+  const html = buf.toString('utf8').replace(/href="([^"]+)" download>/g, 'href="$1?baixar=1">');
+  if (/<a\b[^>]*\sdownload[\s=>]/i.test(html)) throw new Error('Link com atributo download não convertido em ' + rel);
+  return Buffer.from(html);
+}
+
 // ---------- 1. conteúdo criptografado ----------
 for (const d of Object.keys(REPOS)) fs.mkdirSync(path.join(SAIDA, d), { recursive: true });
 fs.mkdirSync(path.join(SAIDA, 'raiz', 'c'), { recursive: true });
@@ -63,7 +73,7 @@ const manifesto = { v: 1, gerado: new Date().toISOString(), arquivos: {} };
 const usados = { raiz: new Set(), arquivos1: new Set(), arquivos2: new Set() };
 let novos = 0;
 for (const a of lista) {
-  const buf = fs.readFileSync(path.join(ORIGEM, a.rel));
+  const buf = conteudo(a.rel);
   const sha = crypto.createHash('sha256').update(buf).digest('hex');
   const id = hmac('id:' + a.rel + ':' + sha).toString('hex').slice(0, 32);
   const repo = destino[a.rel] || 'raiz';
@@ -106,9 +116,10 @@ const entrada = `<!DOCTYPE html>
 <title>BEEFOOD – Drivers e Suporte</title>
 ${icone}
 <link rel="stylesheet" href="estilo.css">
+<script src="tema.js"></script>
 <style>
   .entrada { position:relative; z-index:2; max-width:520px; margin:48px auto; padding:0 16px; }
-  .entrada .cartao-e { background:#fffaf0; border:3px solid #1e1a12; border-radius:18px; padding:28px; text-align:center; box-shadow:0 6px 0 rgba(30,26,18,.3); }
+  .entrada .cartao-e { background:var(--card); border:3px solid var(--preto); border-radius:18px; padding:28px; text-align:center; box-shadow:0 6px 0 rgba(30,26,18,.3); }
   .entrada h2 { margin:0 0 10px; font-size:26px; }
   .entrada p { margin:0; font-size:17px; }
   .carregando { text-align:center; font-weight:700; font-size:18px; position:relative; z-index:2; margin-top:40px; }
@@ -133,7 +144,7 @@ ${icone}
 const R = path.join(SAIDA, 'raiz');
 fs.writeFileSync(path.join(R, 'index.html'), entrada);
 for (const f of ['sw.js', 'manter.js', 'entrada.js']) fs.copyFileSync(path.join(WEB, f), path.join(R, f));
-for (const f of ['estilo.css', 'abelhas.js']) fs.copyFileSync(path.join(ORIGEM, f), path.join(R, f));
+for (const f of ['estilo.css', 'abelhas.js', 'tema.js']) fs.copyFileSync(path.join(ORIGEM, f), path.join(R, f));
 fs.writeFileSync(path.join(R, '404.html'), `<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>BEEFOOD</title>
 <script>var p=location.pathname;location.replace(p.indexOf('/p/')===0?'/?ir='+encodeURIComponent(p):'/');</script>`);
 for (const d of Object.keys(REPOS)) {

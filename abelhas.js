@@ -1,6 +1,6 @@
 // Abelhas operárias voando pelo fundo
   (function () {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // voam mesmo com "mostrar animações" desligado no Windows (pedido do suporte)
     var enxame = document.getElementById('enxame');
     var SVG =
       '<svg viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg">' +
