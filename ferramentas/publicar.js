@@ -113,7 +113,7 @@ const entrada = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>BEEFOOD – Drivers e Suporte</title>
+<title>BEEFOOD – Driver Bee</title>
 ${icone}
 <link rel="stylesheet" href="estilo.css">
 <script src="tema.js"></script>
@@ -145,7 +145,7 @@ const R = path.join(SAIDA, 'raiz');
 fs.writeFileSync(path.join(R, 'index.html'), entrada);
 for (const f of ['sw.js', 'manter.js', 'entrada.js']) fs.copyFileSync(path.join(WEB, f), path.join(R, f));
 for (const f of ['estilo.css', 'abelhas.js', 'tema.js']) fs.copyFileSync(path.join(ORIGEM, f), path.join(R, f));
-fs.writeFileSync(path.join(R, '404.html'), `<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>BEEFOOD</title>
+fs.writeFileSync(path.join(R, '404.html'), `<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>BEEFOOD – Driver Bee</title>
 <script>var p=location.pathname;location.replace(p.indexOf('/p/')===0?'/?ir='+encodeURIComponent(p):'/');</script>`);
 for (const d of Object.keys(REPOS)) {
   fs.writeFileSync(path.join(SAIDA, d, '.nojekyll'), '');
